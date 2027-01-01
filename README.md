@@ -94,7 +94,7 @@ write, so a restarted process writes the same plan. A restarted process picks up
 
 Every run was answered by this program, `uv run desk relay`, through the Sim Hours relay, on the Week 3
 endpoint. Practice runs 1 to 3 used the LLM judge (`desk/judge.py`, Claude Code sonnet) with
-the control layer; practice runs 4 to 7 used `desk/kinds.py` with the control layer and no model. The version
+the control layer; practice runs 4 to 8 used `desk/kinds.py` with the control layer and no model. The version
 of each run is in [runs/README.md](runs/README.md).
 
 ## Credit for reused code

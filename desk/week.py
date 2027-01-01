@@ -194,13 +194,7 @@ class DeskRun:
         for w in range(1, week):
             pl = self.store.plan(self.run_id, w) or {}
             lots += any("coffee_advance: raised" in str(i.get("reason")) for i in (pl.get("limits") or {}).values())
-        harsh = 0
-        for r in self.store.writes_like(self.run_id, "security:"):
-            try:
-                w = int(str(r.get("event_id") or "").rsplit("W", 1)[1])
-            except (IndexError, ValueError):
-                w = week
-            harsh += week - w < 4
+        harsh = self.harsh_recent(week)
         ended = set()
         for w in range(1, week):
             pl = self.store.plan(self.run_id, w) or {}
@@ -386,14 +380,7 @@ class DeskRun:
             self.rec.put_json(f"{wd}/proposal.json", {"proposal": prop, "trace": trace, "rules": rules_prop})
             # ---------------------------------------------------- control
             outlook_done = bool(self.store.writes_like(self.run_id, f"outlook:W{week:02d}"))
-            harsh_recent = 0
-            for r in self.store.writes_like(self.run_id, "security:"):
-                try:
-                    w = int(str(r.get("event_id") or "").rsplit("W", 1)[1])
-                except (IndexError, ValueError):
-                    w = week  # unknown week: count it as recent, the careful reading
-                if week - w < 4:
-                    harsh_recent += 1
+            harsh_recent = self.harsh_recent(week)
             if POLICY == "kinds":
                 lim = dataclasses.replace(lim, headroom=0.0, reserve_frac=0.0, max_up=10.0, max_harsh=9)
             checked, clog = control.check(book, {**prop, "visits": []}, week, lim, security_done=security_done,
@@ -428,6 +415,28 @@ class DeskRun:
         if done["unfinished"]:  # an outage outlasted the retries: keep the tick open; the loop works it again
             raise RuntimeError(f"{done['unfinished']} writes not finished (outage); the tick stays open")
         return f"week {week} worked in {secs} s ({plan.get('source')}): {done}"
+
+    def harsh_recent(self, week: int) -> int:
+        """Harsh steps already taken in this week and the three before: security registered, or a limit
+        set under drawn and more than 3% under the old limit (handbook). Read from the decision log."""
+        n = 0
+        p = self.rec.dir / "decisions.jsonl"
+        if not p.exists():
+            return 0
+        for line in p.read_text().splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            w = d.get("week")
+            if d.get("status") != "ok" or not isinstance(w, int) or not week - 3 <= w <= week:
+                continue
+            if d.get("action") == "ask_security":
+                n += 1
+            elif d.get("action") == "set_limit" and d.get("from") is not None and d.get("drawn") is not None:
+                if d["to"] < d["drawn"] and d["to"] < 0.97 * d["from"]:
+                    n += 1
+        return n
 
     def _handbook(self) -> str:
         """Handbook, closed files and market page, in that order, for the judgement layer."""

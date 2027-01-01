@@ -11,3 +11,4 @@ Every run this desk played, in order. Each folder has the run's link, the versio
 | 5 | [01a2cff1](05-01a2cff1/README.md) | practice 5 | v4 | 0 | 4 | 0 | 0.126 |
 | 6 | [01a2d013](06-01a2d013/README.md) | practice 6 | v5 | 0 | 4 | 12 | 0.095 |
 | 7 | [01a2d038](07-01a2d038/README.md) | practice 7 | v6 | 0 | 4 | 17 | 0.158 |
+| 8 | [01a2d0e6](08-01a2d0e6/README.md) | practice 8 | v7 | 92 | 1 | 5 | 0.001 |

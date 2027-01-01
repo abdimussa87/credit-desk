@@ -188,8 +188,8 @@ def check(book: dict, proposal: dict, week: int, lim: Limits, visits_done: int =
         # Rounding must not cross a check: a raise rounds down, and a limit never rounds under drawn.
         d = rows[b].get("drawn") or 0.0
         v = int(s["limit"])  # round down: a rounded number never passes a cap
-        if v < d and not lim.allow_below_drawn and b not in hold:
-            v = int(-(-d // 1))
+        if v < d and ((not lim.allow_below_drawn and b not in hold) or s["limit"] >= d - 0.5):
+            v = int(-(-d // 1))  # never under drawn by rounding alone: that would be a harsh step
         plan["limits"][b] = {"limit": v, "reason": s["reason"], "proposed": s["proposed"]}
 
     # ---------------------------------------------------------------- visits

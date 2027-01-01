@@ -31,6 +31,8 @@ RUNS = [
      "version": "v5: v4 plus: a tick waits for the session; steady borrowers keep their room; visits settle kinds"},
     {"id": "01a2d038-e077-71e9-af73-c505cdb1e147", "kind": "practice 7", "score": 0, "cases": "0 of 14",
      "version": "v6: kinds fixed from week 1; hub never marked failing; failed trial stepped down weekly"},
+    {"id": "01a2d0e6-97bc-70a1-bb84-80eb681f6467", "kind": "practice 8", "score": 92, "cases": "13 of 14",
+     "version": "v7: needs funded before parked room; at most 2 harsh steps in 4 weeks; ending borrowers held at drawn"},
 ]
 
 

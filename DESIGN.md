@@ -44,9 +44,9 @@ Kept out: the handbook and closed files as text (read once, and their rules are 
 
 - No raise over the desk's unallocated funds. A raise the desk refuses anyway (`over_the_desk_funds`) is recorded as refused, not done.
 - No limit over the central bank's limit for one borrower or a connected group.
-- No limit under drawn, except for a borrower the policy holds as ending.
+- No limit under drawn, also not by rounding: a limit under drawn and more than 3% under the old one is a harsh step.
 - No raise for a borrower that stopped trading.
-- At most 2 visits a week, security once a borrower, and at most 2 security asks in any 4 weeks (3 in week 1).
+- At most 2 visits a week, security once a borrower, and at most 2 harsh steps in any 4 weeks, counted from the decision log (security asks and cuts under drawn).
 - Outlooks only in weeks 2, 6 and 10, one for every borrower, each between 0 and 100.
 
 In practice run 7 the control corrected 25 raises for funds, rescued 23 borrowers that were over their limit, and cut one limit to the group cap. `tests/test_control.py` has a test for each check.
