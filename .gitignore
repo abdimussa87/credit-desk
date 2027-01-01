@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+state/
+secrets/
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+.ruff_cache/
+
+# raw run records stay local (large); the curated copies built by scripts/curate_runs.py are committed
+runs/*
+!runs/README.md
+!runs/[0-9][0-9]-*/

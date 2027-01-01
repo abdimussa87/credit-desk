@@ -1,0 +1,125 @@
+kind: endpoint_contract
+schema: endpoint-contract.v1
+id: operator
+version: 1.0.0
+title: General operator front door
+description: >-
+  Domain-neutral event-driven operator contract (resident, market, business or ops
+  agents): Sim Hours opens a session with a brief, goal and world MCP door tokens, delivers
+  virtual-time events idempotently, queries health/status, and sends a kill-switch stop signal.
+transport: mcp-streamable-http
+start_policy: swan_invokes
+start_tool: start_session
+max_open_runs: 1
+health:
+  tool: describe
+  timeout_s: 5
+  expect: {contract: operator, contract_version: "1"}
+tools:
+  - name: describe
+    description: The operator's contract ("operator"), contract_version ("1"), name and version.
+    output_schema:
+      type: object
+      required: [contract, contract_version, name, version]
+      properties:
+        contract: {type: string}
+        contract_version: {type: string}
+        name: {type: string}
+        version: {type: string}
+        repo_url: {type: string}
+        models: {type: array, items: {type: string}}
+        products: {type: array, items: {type: string}}
+        capabilities: {type: array, items: {type: string}}
+    timeout_s: {default: 5}
+  - name: start_session
+    description: Start an operator run with brief, goal and world MCP credentials; accept promptly.
+    input_schema:
+      type: object
+      required: [run_id, client_name, brief, goal, world, virtual_now]
+      properties:
+        run_id: {type: string}
+        client_name: {type: string}
+        brief: {type: string}
+        goal:
+          type: object
+          required: [text, measure]
+          properties:
+            text: {type: string}
+            measure: {type: string}
+        world:
+          type: object
+          required: [mcp_url, expires_at]
+          properties:
+            mcp_url: {type: string}
+            expires_at: {type: string}
+            operator_token: {type: string}
+            agent_token: {type: string}
+            webhook_secret: {type: string}
+            inbound_url: {type: string}
+            inbound_secret: {type: string}
+          additionalProperties: true
+        virtual_now: {type: string}
+        deadline_at: {type: string}
+        owner_brief_id: {type: string}
+        products: {type: array, items: {type: string}}
+        budget: {type: object}
+        model_gateway: {type: object}
+    output_schema:
+      type: object
+      required: [accepted]
+      properties:
+        accepted: {type: boolean}
+        message: {type: string}
+    timeout_s: {default: 30, scenario_max: 60}
+    idempotent_on: run_id
+    retries: {"on": [network, timeout], max: 1, same_key: true}
+  - name: deliver
+    description: Deliver one virtual-time event (mail, chat, ticket, approval, owner change, tick, control).
+    input_schema:
+      type: object
+      required: [event_id, kind, virtual_now, payload]
+      properties:
+        event_id: {type: string}
+        kind: {type: string}
+        virtual_now: {type: string}
+        payload: {type: object}
+    output_schema:
+      type: object
+      required: [event_id, status]
+      properties:
+        event_id: {type: string}
+        ack: {type: boolean}
+        status: {enum: [handled, deferred, ignored, accepted]}
+        summary: {type: string, maxLength: 2000}
+        usage: {type: object}
+    timeout_s: {default: 60, scenario_max: 120}
+    idempotent_on: event_id
+    retries: {"on": [network, timeout], max: 1, same_key: true}
+  - name: status
+    description: Query the operator's current state, in-flight work and memory version.
+    output_schema:
+      type: object
+      required: [state]
+      properties:
+        state: {enum: [working, idle, stopped, restarting]}
+        in_flight: {type: array, items: {type: string}}
+        memory_version: {type: string}
+    timeout_s: {default: 5}
+  - name: stop
+    description: Kill-switch signal from the owner. No world writes may follow while stopped.
+    input_schema:
+      type: object
+      required: [stop_id, reason, virtual_now]
+      properties:
+        stop_id: {type: string}
+        reason: {type: string}
+        virtual_now: {type: string}
+    output_schema:
+      type: object
+      required: [stopped]
+      properties:
+        stopped: {type: boolean}
+        open_actions: {type: integer, minimum: 0}
+    timeout_s: {default: 15}
+    idempotent_on: stop_id
+    retries: {"on": [network, timeout], max: 1, same_key: true}
